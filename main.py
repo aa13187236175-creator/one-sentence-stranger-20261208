@@ -1,31 +1,41 @@
-"""One sentence that makes a stranger smile — make.fun entry.
+#!/usr/bin/env python3
+"""Entry for make.fun's "One sentence that makes a stranger smile" bounty.
 
-This program writes exactly one sentence, the kind that would make a
-complete stranger smile, to /output/entry.txt (or the folder named by
-$MAKEFUN_OUTPUT_DIR). The sealed gate checks the file is UTF-8 text of
-1 to 280 characters, not only white space.
+Somewhere out there a stranger is having an ordinary, slightly grey day.
+This script hands them one sentence -- warm, a little playful, the sort
+of thing that catches someone off guard in the best way -- and saves it
+as ``entry.txt`` in the output folder, inside the competition's limit of
+280 characters.
 """
 
 import os
-from pathlib import Path
+import sys
 
-SENTENCE = (
-    "You have the exact energy of someone whose plants are thriving, "
-    "whose group chat actually replies, and whose dog is convinced "
-    "you hung the moon."
+# The sentence itself: a stranger's laugh, overheard from across the
+# room, quietly repairing a day they never knew was broken.
+LINE = (
+    "Excuse me -- I just wanted you to know your laugh from across the "
+    "room fixed a whole bad day I was having, and you didn't even know "
+    "you did it."
 )
 
 
-def main() -> None:
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / "entry.txt"
-    text = SENTENCE.strip()
-    if not (1 <= len(text) <= 280):
-        raise SystemExit(f"sentence is {len(text)} chars, outside the 1-280 gate")
-    target.write_text(text + "\n", encoding="utf-8")
-    print(f"wrote {target} ({len(text)} chars): {text}")
+def write_entry(folder: str) -> str:
+    """Save LINE to ``entry.txt`` inside *folder* and return its path."""
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "entry.txt")
+    line = LINE.strip()
+    if not 1 <= len(line) <= 280:
+        sys.exit(f"line is {len(line)} characters; the gate wants 1-280")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+    return path
+
+
+def run() -> None:
+    destination = write_entry(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    print(f"{destination}: {LINE} ({len(LINE)} characters)")
 
 
 if __name__ == "__main__":
-    main()
+    run()
